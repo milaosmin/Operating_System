@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Operating Systems: a visual walkthrough</title>
+<meta name="claude:search" content="A step-by-step visual explainer for teaching operating systems. Eight chapters (definition, basic functions, monolithic and distributed structure, single and multiprocessor architecture, closed and open source, multitasking and time sharing, kernel shell and file system, command line and GUI) each use a diagram you step through with next and back buttons, plus a discussion question for the class. Two chapters include a draggable 3D layer stack. Every chapter also has a 3D view with optional WebXR VR and AR on supported devices.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#e8edf1;--panel:#fff;--ink:#162033;--mute:#566277;--a:#178f83;--b:#d89a00;--c:#d6455d;--line:#c3ccd6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1622;--panel:#182234;--ink:#e6ebf2;--mute:#9aa6b8;--a:#3cc4b5;--b:#f2b93b;--c:#ff7a8c;--line:#2f3d55}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1622;--panel:#182234;--ink:#e6ebf2;--mute:#9aa6b8;--a:#3cc4b5;--b:#f2b93b;--c:#ff7a8c;--line:#2f3d55}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif;min-height:100vh}
+h1,h2{font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;font-weight:700;margin:0;letter-spacing:-.01em}
+header{max-width:1040px;margin:0 auto;padding:22px 20px 8px}
+header h1{font-size:1.7rem}
+header p{margin:4px 0 0;color:var(--mute);max-width:60ch}
+.wrap{max-width:1040px;margin:0 auto;padding:12px 20px 40px;display:grid;grid-template-columns:210px 1fr;gap:22px}
+nav{display:flex;flex-direction:column;gap:8px}
+nav button{font:inherit;text-align:left;border:2px solid var(--line);background:transparent;color:var(--ink);padding:9px 12px;border-radius:10px;cursor:pointer;line-height:1.3}
+nav button small{display:block;color:var(--mute);font-size:.78rem}
+nav button[aria-current=true]{border-color:var(--ink);background:var(--panel);box-shadow:4px 4px 0 var(--a)}
+button:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+main{background:var(--panel);border:2px solid var(--ink);border-radius:16px;box-shadow:8px 8px 0 var(--line);overflow:hidden}
+.stage{background:linear-gradient(var(--bg),var(--bg));border-bottom:2px solid var(--ink);padding:10px}
+svg{display:block;width:100%;height:auto;max-height:380px}
+.fade{animation:f .35s ease}
+@keyframes f{from{opacity:.2}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.fade{animation:none}}
+.copy{padding:18px 22px 6px}
+.copy h2{font-size:1.45rem;margin-bottom:6px}
+.copy p{margin:0;max-width:62ch;font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;font-size:1.08rem;line-height:1.65}
+.ask{margin:14px 22px 0;padding:10px 14px;border-left:5px solid var(--b);background:var(--bg);border-radius:0 10px 10px 0}
+.ctl{display:flex;align-items:center;gap:12px;padding:16px 22px 20px}
+.ctl button{font:inherit;font-weight:700;border:2px solid var(--ink);background:var(--a);color:#fff;padding:9px 18px;border-radius:10px;cursor:pointer}
+.ctl button.sec{background:transparent;color:var(--ink)}
+.ctl button:disabled{opacity:.35;cursor:default}
+.dots{display:flex;gap:7px;flex:1;justify-content:center}
+.dots i{width:11px;height:11px;border-radius:50%;border:2px solid var(--ink);background:transparent}
+.dots i.on{background:var(--ink)}
+.hint{color:var(--mute);font-size:.82rem;text-align:center;margin-top:14px}
+.scene{display:none;position:relative;height:300px;perspective:900px;place-items:center;touch-action:none;cursor:grab;overflow:hidden}.scene.on{display:grid}.stack{position:relative;width:240px;height:150px;transform-style:preserve-3d}.slab{position:absolute;inset:0;border:2px solid var(--ink);border-radius:12px;display:grid;place-items:center;font-weight:700;font-size:15px;color:var(--ink);background:color-mix(in srgb,var(--t) var(--w),var(--panel));transition:transform .5s ease,opacity .5s,background .5s}.hint3{position:absolute;bottom:6px;right:10px;font-size:.78rem;color:var(--mute)}@media (prefers-reduced-motion:reduce){.slab{transition:none}}#gl{height:340px;touch-action:none;cursor:grab}#gl canvas{display:block}.v3bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding-top:8px}.v3bar button{font:inherit;font-size:.85rem;border:2px solid var(--ink);background:var(--panel);color:var(--ink);border-radius:8px;padding:4px 10px;cursor:pointer}#xn{font-size:.8rem;color:var(--mute)}@media (max-width:760px){.wrap{grid-template-columns:1fr}nav{flex-direction:row;overflow-x:auto;padding-bottom:6px}nav button{flex:0 0 auto}nav button small{display:none}header h1{font-size:1.4rem}}
+</style>
+</head>
+<body>
+<header><h1>Operating Systems</h1><p>Eight short chapters that follow topics 1.1.1 to 1.1.8. Step through each diagram, then answer the question for the class.</p></header>
+<div class="wrap">
+<nav id="nav" aria-label="Chapters"></nav>
+<div>
+<main>
+<div class="stage"><svg id="svg" viewBox="0 0 420 300" role="img"></svg><div class="scene" id="scene" role="img"><div class="stack" id="stack"></div><div class="hint3">Drag to rotate</div></div><div id="gl" hidden></div><div class="v3bar"><button id="v3" hidden>3D / AR / VR view</button><button id="vr" hidden>Enter VR</button><button id="ar" hidden>Enter AR</button><span id="xn"></span></div></div>
+<div class="copy" aria-live="polite"><h2 id="h"></h2><p id="p"></p></div>
+<div class="ask" id="q" hidden></div>
+<div class="ctl"><button class="sec" id="back">Back</button><div class="dots" id="dots"></div><button id="next">Next</button></div>
+</main>
+<p class="hint">Use the left and right arrow keys to step.</p>
+</div>
+</div>
+<script>
+const T=(x,y,l,o={})=>{const s=o.s||13;return `<text x="${x}" y="${y}" text-anchor="${o.a||'middle'}" font-size="${s}" font-family="${o.ff||"inherit"}" font-weight="${o.w||600}" fill="${o.f||'var(--ink)'}" opacity="${o.o||1}">${[].concat(l).map((t,i)=>`<tspan x="${x}" dy="${i?s*1.35:0}">${t}</tspan>`).join('')}</text>`};
+const R=(x,y,w,h,f,o={})=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${o.r||10}" fill="${f}" fill-opacity="${o.fo||1}" stroke="${o.s||'var(--ink)'}" stroke-width="2" opacity="${o.o||1}"/>`;
+const A=(x1,y1,x2,y2,c='var(--ink)',d='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="2.5" stroke-dasharray="${d}" marker-end="url(#ar)"/>`;
+const DEFS=`<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker></defs>`;
+
+
+const hdr=(x,l)=>T(x,40,l,{s:14});
+/* 1.1.5 products */
+const prod=i=>{
+ if(i==2){const rows=[['Source code','Hidden','Public'],['Changes','Vendor only','Anyone'],['Cost','Usually licence fee','Often free'],['Support','From the vendor','Community or paid']];
+  let s=hdr(190,'Closed source')+hdr(330,'Open source')+`<line x1="10" y1="56" x2="410" y2="56" stroke="var(--ink)" stroke-width="2"/>`;
+  rows.forEach((r,k)=>{const y=90+k*50;s+=T(10,y,r[0],{a:'start',s:13,f:'var(--mute)'})+T(190,y,r[1],{s:12})+T(330,y,r[2],{s:12})});return s}
+ const o=i==1;
+ return R(10,90,110,90,'var(--b)',{fo:.3})+T(65,128,['Source code',o?'🔓 public':'🔒 hidden'],{s:12})+
+ A(120,135,160,135)+R(160,90,110,90,'var(--panel)')+T(215,128,['Compiled','program'],{s:12})+
+ A(270,135,300,135)+R(300,90,110,90,'var(--a)',{fo:.3})+T(355,128,o?['Anyone can','read, edit,','share']:['Users can','only run it'],{s:12})+
+ T(210,230,o?'Examples: Linux, FreeBSD, the core of Android':'Examples: Windows, macOS, iOS',{s:13,f:'var(--mute)'})+
+ (o?'':T(65,215,'Only the vendor sees it',{s:11,f:'var(--c)'}))};
+/* 1.1.6 concepts */
+const COL={A:'var(--a)',B:'var(--b)',C:'var(--c)'};
+const blk=(k,l,y,c,t)=>R(30+k*30,y,28,36,c,{fo:c=='var(--line)'?.5:.5,r:5})+(t?T(44+k*30,y+23,t,{s:12}):'');
+const conc=i=>{
+ if(i==0){const a='AAA___AA'.split(''),b='AAABBBAA'.split('');
+  let s=T(30,34,'One program at a time',{a:'start',s:13,f:'var(--mute)'}),t=T(30,150,'Multiprogramming',{a:'start',s:13,f:'var(--mute)'});
+  a.forEach((l,k)=>s+=blk(k,l,46,l=='_'?'var(--line)':COL[l],l=='_'?'':l));
+  b.forEach((l,k)=>t+=blk(k,l,162,COL[l],l));
+  return s+t+T(210,250,'While A waits for the disk, the CPU runs B',{s:13})+T(30,102,'CPU idle while A waits',{a:'start',s:11,f:'var(--c)'})}
+ if(i==1){let s=T(30,34,'CPU time, one short slice each',{a:'start',s:13,f:'var(--mute)'});
+  'ABCABCABCABC'.split('').forEach((l,k)=>s+=R(18+k*30,80,28,60,COL[l],{fo:.5,r:5})+T(32+k*30,116,l,{s:13}));
+  return s+T(210,190,['User A, B and C each get a few','milliseconds in turn'],{s:13})+A(40,225,380,225)+T(210,252,'time',{s:11,f:'var(--mute)'})}
+ let s='';[['Music','A'],['Browser','B'],['Download','C']].forEach((r,j)=>{const y=34+j*70;s+=T(30,y,r[0],{a:'start',s:13,f:'var(--mute)'});
+  for(let k=0;k<12;k++)if(k%3==j)s+=R(30+k*30,y+10,28,34,COL[r[1]],{fo:.5,r:5})});
+ return s+T(210,262,'Many apps seem to run at once. The OS keeps switching.',{s:13})};
+/* 1.1.7 components */
+const bx=(x,y,w,h,l,on,c)=>R(x,y,w,h,on?c:'var(--panel)',{fo:on?.4:1})+T(x+w/2,y+h/2+(l.length>1?-3:5),l,{s:13});
+const comp=i=>
+ bx(20,14,380,44,['You and your apps'],0)+A(210,58,210,76)+
+ bx(20,78,380,50,['Shell','takes commands and clicks'],i==1,'var(--b)')+A(210,128,210,146)+
+ bx(20,148,230,62,['Kernel','CPU, memory, devices'],i==0,'var(--a)')+
+ bx(262,148,138,62,['File system','files and folders'],i==2,'var(--c)')+A(210,210,210,228)+
+ bx(20,230,380,50,['Hardware: CPU, memory, disk'],0);
+/* 1.1.8 interfaces */
+const ui=i=>{
+ if(i==0)return R(20,20,380,250,'var(--ink)',{r:12})+[['$ ls',0],['notes.txt  report.docx',1],['$ cp notes.txt backup/',2],['$ _',3]].reduce((s,l)=>s+T(40,68+l[1]*38,l[0],{a:'start',s:15,f:'var(--bg)',ff:'monospace',w:400}),'');
+ if(i==1){let s=R(20,20,380,250,'var(--panel)',{r:12})+R(20,20,380,30,'var(--a)',{fo:.35,r:12});
+  [0,1,2].forEach(k=>s+=`<circle cx="${40+k*18}" cy="35" r="5" fill="var(--ink)"/>`);
+  ['Documents','Pictures','Music','Downloads'].forEach((n,k)=>s+=R(42+k*88,90,58,44,'var(--b)',{fo:.5,r:6})+T(71+k*88,158,n,{s:11}));
+  return s+`<path d="M300 190 l0 30 l8 -7 l6 15 l7 -3 l-6 -15 l11 0z" fill="var(--ink)" stroke="var(--panel)" stroke-width="1.5"/>`+T(210,252,'Point, click, drag',{s:13,f:'var(--mute)'})}
+ const rows=[['Learning','Needs commands','Easy for beginners'],['Speed','Fast for experts','Slower, more clicks'],['Automation','Easy with scripts','Limited'],['Resources','Very light','Needs more memory']];
+ let s=hdr(190,'Command line')+hdr(330,'GUI')+`<line x1="10" y1="56" x2="410" y2="56" stroke="var(--ink)" stroke-width="2"/>`;
+ rows.forEach((r,k)=>{const y=90+k*50;s+=T(10,y,r[0],{a:'start',s:13,f:'var(--mute)'})+T(190,y,r[1],{s:12})+T(330,y,r[2],{s:12})});return s};
+
+
+const tbl=(h1,h2,rows)=>{let s=hdr(190,h1)+hdr(330,h2)+`<line x1="10" y1="56" x2="410" y2="56" stroke="var(--ink)" stroke-width="2"/>`;
+ rows.forEach((r,k)=>{const y=90+k*50;s+=T(10,y,r[0],{a:'start',s:13,f:'var(--mute)'})+T(190,y,r[1],{s:12})+T(330,y,r[2],{s:12})});return s};
+const def=i=>{let s='';const HW=['CPU','Memory','Disk'];
+ [0,1,2].forEach(k=>s+=R(20+k*130,14,110,40,'var(--panel)')+T(75+k*130,39,'App '+(k+1),{s:13}));
+ if(i==0){[0,1,2].forEach(k=>[0,1,2].forEach(j=>s+=`<line x1="${75+k*130}" y1="54" x2="${75+j*130}" y2="228" stroke="var(--c)" stroke-width="2" opacity=".55"/>`));}
+ else{s+=R(20,110,370,56,'var(--a)',{fo:.35})+T(205,i==2?133:143,i==2?['Operating system','manages hardware, serves programs']:'Operating system',{s:13});
+  [0,1,2].forEach(k=>s+=A(75+k*130,54,75+k*130,108)+A(75+k*130,166,75+k*130,228))}
+ HW.forEach((h,j)=>s+=R(20+j*130,230,110,44,'var(--panel)')+T(75+j*130,257,h,{s:13}));
+ return s+T(205,293,i==0?'Every program controls the hardware itself':'Programs ask the OS, the OS asks the hardware',{s:12,f:'var(--mute)'})};
+const FN=[['Process','management'],['Memory','management'],['File','management'],['Device','management'],['Security','and protection']],FP=[[14,30],[150,30],[286,30],[82,130],[218,130]],FQ=['Which program uses the CPU next?','Who gets which part of memory?','Where is this file stored?','Who can use the printer now?','Who is allowed to do this?'];
+const fn=i=>FN.map((n,k)=>R(FP[k][0],FP[k][1],120,70,i==k?'var(--a)':'var(--panel)',{fo:i==k?.4:1})+T(FP[k][0]+60,FP[k][1]+32,n,{s:13})).join('')+T(210,250,FQ[i],{s:14});
+const struc=i=>{
+ if(i==0){let s=R(20,14,380,262,'var(--b)',{fo:.15})+T(210,40,'One large kernel',{s:13});
+  ['Processes','Memory','Files','Devices'].forEach((n,k)=>s+=R(40+(k%2)*180,60+Math.floor(k/2)*86,160,66,'var(--panel)')+T(120+(k%2)*180,98+Math.floor(k/2)*86,n,{s:13}));
+  return s+T(210,255,'All services run together',{s:12,f:'var(--mute)'})}
+ if(i==1){const P=[[30,30],[250,30],[140,160]];
+  let s=`<line x1="100" y1="65" x2="320" y2="65" stroke="var(--ink)" stroke-width="2.5"/><line x1="100" y1="100" x2="210" y2="160" stroke="var(--ink)" stroke-width="2.5"/><line x1="320" y1="100" x2="210" y2="160" stroke="var(--ink)" stroke-width="2.5"/>`;
+  P.forEach((p,k)=>s+=R(p[0],p[1],140,70,'var(--a)',{fo:.3})+T(p[0]+70,p[1]+30,['Computer '+(k+1),'own part of the OS'],{s:12}));
+  return s+T(210,57,'network',{s:11,f:'var(--mute)'})+T(210,262,'Users see one system',{s:13,f:'var(--mute)'})}
+ return tbl('Monolithic','Distributed',[['Runs on','One computer','Many computers'],['Speed','Fast, direct calls','Depends on network'],['If a part fails','Can crash all','Others carry on'],['Example','Linux kernel','Server cluster']])};
+const arch=i=>{
+ if(i==0){let s=T(20,34,'Waiting tasks',{a:'start',s:12,f:'var(--mute)'});
+  ['A','B','C'].forEach((l,k)=>s+=R(20+k*60,46,52,40,COL[l],{fo:.5,r:6})+T(46+k*60,72,l,{s:14}));
+  s+=A(205,66,262,66)+R(270,36,110,60,'var(--panel)')+T(325,72,'1 CPU',{s:14})+T(20,140,'The CPU takes turns',{a:'start',s:12,f:'var(--mute)'});
+  'ABCABCAB'.split('').forEach((l,k)=>s+=R(20+k*46,154,42,44,COL[l],{fo:.5,r:6})+T(41+k*46,181,l,{s:13}));
+  return s+T(210,262,'One task at a time, switching quickly',{s:13})}
+ if(i==1){let s='';['A','B','C'].forEach((l,k)=>s+=R(20+k*130,30,110,50,'var(--panel)')+T(75+k*130,61,'CPU '+(k+1),{s:14})+R(20+k*130,100,110,36,COL[l],{fo:.5,r:6})+T(75+k*130,124,'Task '+l,{s:13})+A(75+k*130,136,75+k*130,196));
+  return s+R(20,198,370,50,'var(--b)',{fo:.3})+T(205,228,'Shared memory',{s:14})+T(210,276,'Tasks run at the same time',{s:13})}
+ return tbl('Single processor','Multiprocessor',[['CPUs','One','Two or more'],['Tasks','Take turns','Truly in parallel'],['Cost','Lower','Higher'],['Found in','Simple devices','Phones, servers']])};
+
+const CH=[
+{id:'def',t:'1.1.1 What is an OS?',n:'3 steps',d:def,q:'Name three operating systems you used this week and the devices they run on.',s:[
+ ['Without an OS','Every program would have to control the CPU, memory and disks itself. Programs would clash, and each one would need rewriting for every machine.'],
+ ['An OS in the middle','The operating system sits between programs and hardware. Programs ask the OS, and the OS talks to the hardware.'],
+ ['The definition','An operating system is system software that manages computer hardware and provides services to programs and users. Examples: Windows, macOS, Linux, Android.']]},
+{id:'func',t:'1.1.2 Basic functions',n:'5 steps',d:fn,q:'Which function is at work when you open two apps and they do not overwrite each other’s data?',s:[
+ ['Process management','Creates, schedules and ends programs, and decides which one uses the CPU next.'],
+ ['Memory management','Gives each program its own memory, keeps programs out of each other’s space and frees memory when they finish.'],
+ ['File management','Creates, names, stores, retrieves and protects files and folders.'],
+ ['Device management','Controls keyboards, screens, printers and disks through drivers, and shares them between programs.'],
+ ['Security and protection','Checks who is allowed in, protects data and stops one program from damaging another.']]},
+{id:'struct',t:'1.1.3 OS structure',n:'3 steps',d:struc,q:'Why might a large online service use a distributed system instead of one very powerful computer?',s:[
+ ['Monolithic','All the main services run together as one large program inside the kernel. Calls are direct and fast, but a fault in one part can bring down everything.'],
+ ['Networked or distributed','Several computers connected by a network work together. The OS shares files, jobs and resources across them, so users see one system.'],
+ ['Compare','Monolithic is simple and quick on one machine. Distributed spreads work and risk across machines, but it depends on the network.']]},
+{id:'arch',t:'1.1.4 Architecture',n:'3 steps',d:arch,q:'Why does a task not run twice as fast when you double the number of CPUs?',s:[
+ ['Single processor','One CPU runs one task at a time. The OS switches quickly between tasks, so they only seem to run together.'],
+ ['Multiprocessor','Two or more CPUs share the same memory. The OS can run several tasks truly at the same time, and it must stop them from clashing.'],
+ ['Compare','Multiprocessor systems are faster for heavy work but cost more and are harder for the OS to manage. Modern phones and laptops use multi-core CPUs.']]},
+{id:'prod',t:'1.1.5 Types of OS products',n:'3 steps',d:prod,q:'Would a school choose closed or open source for its computer lab? Give one reason for each.',s:[
+ ['Closed source','The vendor keeps the source code private and ships only the compiled program. Users can run it but not read or change it.'],
+ ['Open source','The source code is public. Anyone can read it, change it and share their version, within the licence.'],
+ ['Side by side','The choice affects who can change the code, what it costs and where you get help.']]},
+{id:'conc',t:'1.1.6 Multitasking and sharing',n:'3 steps',d:conc,q:'Why can a computer with one CPU core still seem to run many apps at once?',s:[
+ ['Multiprogramming','Several programs wait in memory. When one waits for the disk or keyboard, the CPU switches to another instead of sitting idle.'],
+ ['Time sharing','The CPU gives each user or program a very short turn, then moves on. Switching is so fast that everyone feels they have the computer to themselves.'],
+ ['Multitasking','On a laptop, music, browser and a download all seem to run at once because the OS keeps switching between them.']]},
+{id:'comp',t:'1.1.7 Parts of an OS',n:'3 steps',d:comp,q:'Which component would you check first if a file cannot be saved, and why?',s:[
+ ['Kernel','The kernel is the core of the OS. It controls the CPU, memory and devices, and decides which program gets what.'],
+ ['Shell','The shell is the layer you talk to. It reads your command or click, then asks the kernel to do the work.'],
+ ['File system','The file system keeps data organised as files and folders on storage, so the OS can find, save and protect it.']]},
+{id:'ui',t:'1.1.8 Interfaces',n:'3 steps',d:ui,q:'Which interface would you use to rename 500 files at once, and why?',s:[
+ ['Command line','You type commands and read text replies. It is fast and precise once you know the commands, and easy to automate with scripts.'],
+ ['Graphical user interface','You point, click and drag windows, icons and menus. It needs more memory and screen, but it is much easier to learn.'],
+ ['Compare','Most systems offer both. Beginners usually start with a GUI. Administrators often prefer the command line for speed and automation.']]}];
+
+const $=s=>document.getElementById(s);
+$('nav').innerHTML=CH.map((c,k)=>`<button data-k="${k}"><b>${c.t}</b><small>${c.n}</small></button>`).join('');
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b)go(CH[b.dataset.k].id,1)};
+let M3=false;
+const S3={
+def:{L:[['Apps','--p'],['Operating system','--a'],['Hardware','--p']],g:i=>i?[]:[1],a:i=>i?1:-1},
+comp:{L:[['You and your apps','--p'],['Shell','--b'],['Kernel','--a'],['File system','--c'],['Hardware','--p']],g:i=>[],a:i=>[2,1,3][i]}};
+let rx=58,rz=-30,user=false,built='';
+const sc=$('scene');
+function ap(){$('stack').style.transform=`rotateX(${rx}deg) rotateZ(${rz}deg)`}
+function draw3(id,i,label){const S=S3[id],n=S.L.length,st=$('stack');
+ if(built!=id){built=id;st.innerHTML=S.L.map(l=>`<div class="slab">${l[0]}</div>`).join('')}
+ sc.setAttribute('aria-label',label);
+ [...st.children].forEach((e,k)=>{const pl=S.L[k][1]=='--p',col=pl?'var(--ink)':`var(${S.L[k][1]})`,act=S.a(i)==k,gh=S.g(i).includes(k),w=pl?(act?25:8):(act?65:28);
+  e.style.cssText=`--t:${col};--w:${w}%;transform:translateZ(${(n-1-k)*46-(n-1)*23+(act?34:0)}px);opacity:${gh?.28:1};border-style:${gh?'dashed':'solid'}`});
+ ap()}
+let dx0=0,dy0=0,dr=false;
+sc.onpointerdown=e=>{dr=true;user=true;dx0=e.clientX;dy0=e.clientY;sc.setPointerCapture(e.pointerId);sc.style.cursor='grabbing'};
+sc.onpointermove=e=>{if(!dr)return;rz+=(e.clientX-dx0)*.5;rx=Math.min(80,Math.max(20,rx-(e.clientY-dy0)*.3));dx0=e.clientX;dy0=e.clientY;ap()};
+sc.onpointerup=()=>{dr=false;sc.style.cursor='grab'};
+const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+(function tick(t){if(!rm&&!user&&sc.classList.contains('on')){rz=-30+Math.sin(t/1400)*18;ap()}requestAnimationFrame(tick)})(0);
+function go(id,n){location.hash=`#${id}-${n}`}
+function cur(){const m=location.hash.match(/^#([a-z]+)-(\d+)$/);let k=m?CH.findIndex(c=>c.id==m[1]):0;if(k<0)k=0;const c=CH[k];let n=m?+m[2]:1;n=Math.min(Math.max(n,1),c.s.length);return{k,c,n}}
+function render(){
+ const{k,c,n}=cur(),i=n-1,st=c.s[i];
+ const sv=$('svg'),S=S3[c.id]&&!M3;sc.classList.toggle('on',!!S);sv.style.display=(S||M3)?'none':'block';
+ if(S)draw3(c.id,i,st[0]);else if(!M3){sv.setAttribute('aria-label',st[0]);sv.innerHTML=DEFS+`<g class="fade">${c.d(i)}</g>`}
+ if(window.gl3)gl3(c.id,i,st[0]);
+ $('h').textContent=st[0];$('p').textContent=st[1];
+ const q=$('q');q.hidden=n!=c.s.length;q.innerHTML=`<b>Ask the class.</b> ${c.q}`;
+ $('dots').innerHTML=c.s.map((_,j)=>`<i class="${j<=i?'on':''}"></i>`).join('');
+ document.querySelectorAll('nav button').forEach((b,j)=>b.setAttribute('aria-current',j==k));
+ const last=k==CH.length-1&&n==c.s.length,first=k==0&&n==1;
+ $('back').disabled=first;$('next').disabled=last;
+ $('next').textContent=n==c.s.length&&!last?'Next chapter':'Next';
+ document.title=`${st[0]} | Operating Systems`;
+}
+function step(d){const{k,c,n}=cur();let m=n+d;
+ if(m<1){if(k>0)go(CH[k-1].id,CH[k-1].s.length)}
+ else if(m>c.s.length){if(k<CH.length-1)go(CH[k+1].id,1)}
+ else go(c.id,m)}
+$('next').onclick=()=>step(1);$('back').onclick=()=>step(-1);
+addEventListener('keydown',e=>{if(e.key=='ArrowRight')step(1);if(e.key=='ArrowLeft')step(-1)});
+addEventListener('hashchange',render);render();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(()=>{if(!window.THREE)return;const T3=THREE,$=id=>document.getElementById(id),host=$('gl'),v3=$('v3');v3.hidden=false;
+let R,scn,cam,root,K,ry=0,rx=.25,user=false,xr=false,okVR=false,okAR=false;
+const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const mk=t=>{const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');g.font='bold '+(t.length>14?38:50)+'px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#'+K.k.getHexString();g.fillText(t,256,64);const s=new T3.Sprite(new T3.SpriteMaterial({map:new T3.CanvasTexture(c),transparent:true,depthTest:false}));s.scale.set(3,.75,1);return s};
+const B=(x,y,z,w,h,d,col,lab,o=1)=>{const G=new T3.Group();G.position.set(x,y,z);const m=new T3.Mesh(new T3.BoxGeometry(w,h,d),new T3.MeshStandardMaterial({color:col,transparent:o<1,opacity:o,roughness:.6}));G.add(m);G.add(new T3.LineSegments(new T3.EdgesGeometry(m.geometry),new T3.LineBasicMaterial({color:K.k})));if(lab){const s=mk(lab);s.position.set(0,h/2+.5,0);G.add(s)}return G};
+const N=(A,Z,col)=>new T3.Line(new T3.BufferGeometry().setFromPoints([new T3.Vector3(...A),new T3.Vector3(...Z)]),new T3.LineBasicMaterial({color:col}));
+const Lb=(x,y,z,t)=>{const G=new T3.Group();G.position.set(x,y,z);G.add(mk(t));return G};
+const P=(x,y,z,w,h,ls,bg,fg)=>{const c=document.createElement('canvas');c.width=512;c.height=Math.round(512*h/w);const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,c.width,c.height);g.fillStyle=fg||'#000';g.font='28px monospace';ls.forEach((l,j)=>g.fillText(l,24,56+j*52));const m=new T3.Mesh(new T3.PlaneGeometry(w,h),new T3.MeshBasicMaterial({map:new T3.CanvasTexture(c),side:T3.DoubleSide}));const G=new T3.Group();G.position.set(x,y,z);G.add(m);G.add(new T3.LineSegments(new T3.EdgesGeometry(m.geometry),new T3.LineBasicMaterial({color:K.k})));return G};
+const SC={
+def:i=>{const{a,b,c,g,p,k}=K,o=[];[-3,0,3].forEach((x,j)=>o.push(B(x,2.2,0,2,.7,1.4,p,'App '+(j+1)),B(x,-2.2,0,2,.7,1.4,p,['CPU','Memory','Disk'][j])));
+ if(i==0)[-3,0,3].forEach(x=>[-3,0,3].forEach(y=>o.push(N([x,1.8,0],[y,-1.8,0],c))));
+ else{o.push(B(0,0,0,8.6,.6,2,a,'Operating system'));[-3,0,3].forEach(x=>o.push(N([x,1.85,0],[x,.3,0],k),N([x,-.3,0],[x,-1.85,0],k)))}return o},
+func:i=>{const{a,b,c,g,p}=K,o=[B(0,0,0,2.2,1,2,a,'Operating system')];['Process','Memory','File','Device','Security'].forEach((n,j)=>{const t=j/5*Math.PI*2-Math.PI/2,x=Math.cos(t)*3.8,y=Math.sin(t)*2.3;o.push(B(x,y,0,1.8,.9,1.2,j==i?b:p,n),N([0,0,0],[x,y,0],j==i?c:g))});return o},
+struct:i=>{const{a,b,g,p,k}=K,mono=(x,s)=>{const o=[B(x,0,0,5*s,3.2*s,3*s,b,'One large kernel',.18)];['Processes','Memory','Files','Devices'].forEach((n,j)=>o.push(B(x+(j%2?1.1:-1.1)*s,(j>1?-.7:.7)*s,0,1.7*s,.9*s,1.2*s,p,n)));return o},dist=(x,s)=>{const Q=[[-1.8,1],[1.8,1],[0,-1.4]],o=[];Q.forEach((q,j)=>o.push(B(x+q[0]*s,q[1]*s,0,2*s,1.1*s,1.2*s,a,'Computer '+(j+1))));[[0,1],[0,2],[1,2]].forEach(e=>o.push(N([x+Q[e[0]][0]*s,Q[e[0]][1]*s,0],[x+Q[e[1]][0]*s,Q[e[1]][1]*s,0],k)));return o};
+ return i==0?mono(0,1):i==1?dist(0,1.3):[...mono(-3.6,.75),...dist(3.6,.9)]},
+arch:i=>{const{a,b,c,p}=K,col=[a,b,c],one=x=>{const o=[B(x,0,0,2.2,.4,2.2,p,'1 CPU')];[0,1,2].forEach(j=>o.push(B(x-2+j*2,0,2.6,.9,.9,.9,col[j],'Task '+'ABC'[j])));return o},multi=x=>{const o=[B(x,-1.4,0,7,.4,2.4,b,'Shared memory')];[0,1,2].forEach(j=>o.push(B(x-2.4+j*2.4,.6,0,2,.4,2,p,'CPU '+(j+1)),B(x-2.4+j*2.4,1.5,0,.9,.9,.9,col[j],'Task '+'ABC'[j])));return o};
+ return i==0?one(0):i==1?multi(0):[...one(-4),...multi(3.6)]},
+prod:i=>{const{a,b,g,p}=K,cl=x=>[B(x,0,0,2.6,2.6,2.6,g,'Closed: hidden code'),B(x+3.4,-.7,0,1.2,1.2,1.2,p,'Program')],op=x=>[B(x,0,0,2.6,2.6,2.6,a,'Open: visible code',.15),B(x,0,0,1.2,1.2,1.2,b,'')];
+ return i==0?cl(-1.7):i==1?op(0):[...cl(-5),...op(3)]},
+conc:i=>{const{a,b,c,g}=K,o=[],col=[a,b,c],row=(s,z,w)=>s.split('').forEach((l,j)=>o.push(B(-5+j*w+w/2,0,z,w*.88,.6,1,l=='_'?g:col['ABC'.indexOf(l)],l=='_'?'':l,l=='_'?.4:1)));
+ if(i==0){row('AAA___AA',-1.8,1.25);o.push(Lb(0,1.5,-1.8,'One program at a time'));row('AAABBBAA',1.8,1.25);o.push(Lb(0,1.5,1.8,'Multiprogramming'))}
+ else if(i==1){row('ABCABCABCABC',0,.85);o.push(Lb(0,1.6,0,'Short turns for A, B and C'))}
+ else['Music','Browser','Download'].forEach((n,j)=>{for(let q=0;q<12;q++)if(q%3==j)o.push(B(-5+q*.85+.4,0,-2.2+j*2.2,.75,.5,.9,col[j],''));o.push(Lb(-5.6,.5,-2.2+j*2.2,n))});return o},
+comp:i=>{const{a,b,c,g,p}=K,L=['You and your apps','Shell','Kernel','File system','Hardware'],C5=[p,b,a,c,p],act=[2,1,3][i];return L.map((l,j)=>B(0,(2-j)*1.3,j==act?.9:0,5,.5,3.2,(j==act||C5[j]==p)?C5[j]:g,l))},
+ui:i=>{const{b,p}=K,term=x=>[P(x,0,0,4.4,2.8,['$ ls','notes.txt  report.docx','$ cp notes.txt backup/','$ _'],'#101820','#7CFFB2'),Lb(x,2.1,0,'Command line')],gui=x=>{const o=[P(x,0,0,4.4,2.8,[],'#f4f6f8'),Lb(x,2.1,0,'Graphical interface')];[0,1,2,3].forEach(j=>o.push(B(x-1.6+j*1.07,.4,.2,.8,.6,.2,b,'')));const cu=new T3.Group(),m=new T3.Mesh(new T3.ConeGeometry(.2,.5,12),new T3.MeshStandardMaterial({color:K.c}));cu.position.set(x+.6,-.6,.4);cu.rotation.z=.4;cu.add(m);o.push(cu);return o};
+ return i==0?term(0):i==1?gui(0):[...term(-2.8),...gui(2.8)]}};
+function size(){if(!R)return;const w=host.clientWidth||600;if(!R.xr.isPresenting)R.setSize(w,340,false);cam.aspect=w/340;cam.updateProjectionMatrix()}
+function build(id,i){while(root.children.length)root.remove(root.children[0]);const C=n=>new T3.Color(getComputedStyle(document.documentElement).getPropertyValue(n).trim()||'#888');K={a:C('--a'),b:C('--b'),c:C('--c'),g:C('--line'),p:C('--panel'),k:C('--ink')};SC[id](i).forEach(o=>{o.userData.s=0;o.scale.setScalar(.01);root.add(o)})}
+const loop=t=>{if(!root)return;root.children.forEach(ch=>{const u=ch.userData;if(u.s<1){u.s=Math.min(1,u.s+.05);ch.scale.setScalar(Math.max(.01,1-Math.pow(1-u.s,3)))}});
+ if(xr)root.rotation.y=t/5000;else{if(!user&&!rm)ry=Math.sin(t/2200)*.45;root.rotation.set(rx,ry,0)}
+ if(M3||xr)R.render(scn,cam)};
+const note=()=>{$('xn').textContent='VR and AR are not available here. Try the Meta Quest Browser for VR or Chrome on Android for AR, and open the page on its own, not embedded.'};
+async function chk(){if(!navigator.xr)return note();try{okVR=await navigator.xr.isSessionSupported('immersive-vr');okAR=await navigator.xr.isSessionSupported('immersive-ar');$('vr').hidden=!(M3&&okVR);$('ar').hidden=!(M3&&okAR);if(!okVR&&!okAR)note()}catch(e){note()}}
+function init(){if(R)return;R=new T3.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.xr.enabled=true;host.appendChild(R.domElement);scn=new T3.Scene();cam=new T3.PerspectiveCamera(50,1.7,.1,60);cam.position.set(0,1.5,9);cam.lookAt(0,0,0);scn.add(new T3.HemisphereLight(0xffffff,0x8899aa,1));const dl=new T3.DirectionalLight(0xffffff,.8);dl.position.set(3,6,5);scn.add(dl);root=new T3.Group();scn.add(root);R.setAnimationLoop(loop);
+ let dx=0,dy=0,dr=false;host.onpointerdown=e=>{dr=true;user=true;dx=e.clientX;dy=e.clientY;host.setPointerCapture(e.pointerId)};host.onpointermove=e=>{if(!dr)return;ry+=(e.clientX-dx)*.01;rx=Math.min(1,Math.max(-.6,rx+(e.clientY-dy)*.01));dx=e.clientX;dy=e.clientY};host.onpointerup=()=>{dr=false};
+ addEventListener('resize',size);chk()}
+async function start(mode){try{const s=await navigator.xr.requestSession(mode,{optionalFeatures:['local-floor']});R.xr.setReferenceSpaceType('local-floor');await R.xr.setSession(s);xr=true;root.position.set(0,1.3,-2.5);root.scale.setScalar(.22);s.addEventListener('end',()=>{xr=false;root.position.set(0,0,0);root.scale.setScalar(1);root.rotation.y=0;size()})}catch(e){$('xn').textContent='Could not start: '+e.message}}
+v3.onclick=()=>{M3=!M3;render()};$('vr').onclick=()=>start('immersive-vr');$('ar').onclick=()=>start('immersive-ar');
+window.gl3=(id,i,label)=>{host.hidden=!M3;v3.textContent=M3?'Back to diagram':'3D / AR / VR view';v3.setAttribute('aria-pressed',M3);$('vr').hidden=!(M3&&okVR);$('ar').hidden=!(M3&&okAR);if(!M3){$('xn').textContent='';return}
+ init();size();host.setAttribute('role','img');host.setAttribute('aria-label',label);build(id,i)};
+})();
+</script>
+</body>
+</html>
